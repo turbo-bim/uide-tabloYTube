@@ -56,16 +56,10 @@
       gap: 20px;
       align-items: start;
     }
-    .board-layout.video-hidden {
-      grid-template-columns: 1fr;
-    }
-    .video-column.hidden {
-      display: none;
-    }
+    .board-layout.video-hidden { grid-template-columns: 1fr; }
+    .video-column.hidden { display: none; }
 
-    .orders-table {
-      width: 100%; border-collapse: separate; border-spacing: 0 12px;
-    }
+    .orders-table { width: 100%; border-collapse: separate; border-spacing: 0 12px; }
     .orders-table th {
       text-align: left; padding: 12px 16px; font-size: 1.15rem; color: var(--muted);
       text-transform: uppercase; letter-spacing: 0.5px;
@@ -88,56 +82,25 @@
       50% { box-shadow: 0 0 25px 6px rgba(16, 185, 129, 0.4); }
     }
 
-    .badge {
-      display: inline-block; padding: 8px 20px; border-radius: 999px; font-weight: 800; font-size: 1.2rem;
-    }
+    .badge { display: inline-block; padding: 8px 20px; border-radius: 999px; font-weight: 800; font-size: 1.2rem; }
     .badge-cooking { background: var(--cooking); color: #000; }
     .badge-ready { background: var(--ready); color: #fff; }
 
     .video-box {
-      background: var(--card);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-      aspect-ratio: 16 / 9;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: var(--card); border-radius: 16px; overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3); aspect-ratio: 16 / 9;
+      position: relative; display: flex; align-items: center; justify-content: center;
     }
-    .video-box iframe,
-    .video-box #ytPlayer {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
+    .video-box iframe, .video-box #ytPlayer { width: 100%; height: 100%; border: none; display: block; }
     .video-stopped-overlay {
-      position: absolute;
-      inset: 0;
-      background: var(--card);
-      color: var(--muted);
-      font-size: 1.3rem;
-      font-weight: bold;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      z-index: 2;
+      position: absolute; inset: 0; background: var(--card); color: var(--muted);
+      font-size: 1.25rem; font-weight: bold; display: none; align-items: center;
+      justify-content: center; text-align: center; padding: 20px; z-index: 2;
     }
-    .video-stopped-overlay.show {
-      display: flex;
-    }
-    .video-hint {
-      margin-top: 10px;
-      font-size: 0.95rem;
-      color: var(--muted);
-    }
+    .video-stopped-overlay.show { display: flex; }
+    .video-hint { margin-top: 10px; font-size: 0.95rem; color: var(--muted); }
 
-    @media (max-width: 960px) {
-      .board-layout { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 960px) { .board-layout { grid-template-columns: 1fr; } }
 
     .admin-container { display: none; max-width: 650px; margin: 0 auto; padding: 16px; }
     .admin-card { background: var(--card); padding: 20px; border-radius: 16px; margin-bottom: 20px; }
@@ -172,18 +135,14 @@
       color: white; font-weight: bold; font-size: 1rem; cursor: pointer;
     }
     .btn-toggle-box.is-hidden { background: var(--ready); }
-    .audio-ctrl-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;
-    }
+    .audio-ctrl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .audio-ctrl-btn {
       padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 0.98rem;
       cursor: pointer; color: white; background: #475569;
     }
     .audio-ctrl-btn.on { background: var(--ready); }
     .audio-ctrl-btn.off { background: var(--danger); }
-    @media (max-width: 520px) {
-      .audio-ctrl-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 520px) { .audio-ctrl-grid { grid-template-columns: 1fr; } }
     .current-video-note { margin-top: 10px; font-size: 0.9rem; color: var(--muted); }
     .status-ok { color: var(--ready); font-weight: bold; }
     .status-err { color: var(--danger); font-weight: bold; }
@@ -218,7 +177,7 @@
     <div class="board-header">
       <h1>ТАПСЫРЫСТАР ТАБЛОСЫ</h1>
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <button id="unlockAudioBtn" class="sound-btn" onclick="unlockBoardAudio(true)">🔊 Дыбыс тексерілуде...</button>
+        <button id="unlockAudioBtn" class="sound-btn" onclick="unlockBoardAudio(true)">🔇 Дыбысты ашу (экранды басыңыз)</button>
         <span id="remoteClipBadge" class="status-pill">🎬 Клип: қосулы</span>
         <span id="remoteChimeBadge" class="status-pill">🔔 Сигнал: қосулы</span>
         <div id="clock" class="clock">00:00</div>
@@ -334,6 +293,7 @@
     let isDucking = false;
     let ytPlayer = null;
     let ytReady = false;
+    let ytErrorText = "";
 
     function extractYouTubeId(input) {
       const value = (input || "").trim();
@@ -400,11 +360,24 @@
 
       if (layout) layout.classList.toggle("video-hidden", !videoVisible);
       if (column) column.classList.toggle("hidden", !videoVisible);
-      if (overlay) overlay.classList.toggle("show", !videoPlaying);
+
+      if (overlay) {
+        if (!videoPlaying) {
+          overlay.textContent = "⏸ Клип асүйден тоқтатылды";
+          overlay.classList.add("show");
+        } else if (ytErrorText) {
+          overlay.textContent = ytErrorText;
+          overlay.classList.add("show");
+        } else {
+          overlay.classList.remove("show");
+        }
+      }
 
       if (statusEl) {
         if (!videoPlaying) {
           statusEl.textContent = `Бейне ID: ${activeVideoId} (күту режимі)`;
+        } else if (ytErrorText) {
+          statusEl.textContent = `Бейне ID: ${activeVideoId} (${ytErrorText})`;
         } else {
           const audioState = remoteClipSound ? "дыбыс қосулы" : "дыбыс өшірулі";
           statusEl.textContent = `Бейне ID: ${activeVideoId} (${audioState})`;
@@ -421,7 +394,7 @@
 
       if (typeof ytPlayer.playVideo === "function") ytPlayer.playVideo();
 
-      if (!remoteClipSound) {
+      if (!remoteClipSound || !boardAudioUnlocked) {
         if (typeof ytPlayer.mute === "function") ytPlayer.mute();
       } else {
         if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
@@ -431,26 +404,47 @@
       }
     }
 
-    window.onYouTubeIframeAPIReady = function () {
+    function createPlayer() {
+      if (ytPlayer || !window.YT || !window.YT.Player) return;
+      const playerVars = {
+        autoplay: 1,
+        mute: 1,
+        loop: 1,
+        playlist: activeVideoId,
+        controls: 0,
+        rel: 0,
+        playsinline: 1,
+        enablejsapi: 1
+      };
+      if (window.location.protocol.startsWith("http")) {
+        playerVars.origin = window.location.origin;
+      }
+
       ytPlayer = new YT.Player("ytPlayer", {
         videoId: activeVideoId,
-        playerVars: {
-          autoplay: 1,
-          mute: remoteClipSound ? 0 : 1,
-          loop: 1,
-          playlist: activeVideoId,
-          controls: 0,
-          rel: 0,
-          playsinline: 1
-        },
+        playerVars,
         events: {
           onReady: (e) => {
             ytReady = true;
+            ytErrorText = "";
             e.target.setVolume(NORMAL_CLIP_VOLUME);
+            if (videoPlaying && videoVisible) e.target.playVideo();
+            syncPlayerState();
+          },
+          onError: (e) => {
+            if (e.data === 101 || e.data === 150 || e.data === 153) {
+              ytErrorText = "⚠️ Автор клипті таблода көрсетуге тыйым салған";
+            } else {
+              ytErrorText = `⚠️ YouTube қатесі (код ${e.data})`;
+            }
             syncPlayerState();
           }
         }
       });
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      createPlayer();
     };
 
     async function tryAutoUnlockBoardAudio() {
@@ -466,6 +460,9 @@
 
     window.unlockBoardAudio = async function (playTestChime = false) {
       await tryAutoUnlockBoardAudio();
+      if (ytReady && ytPlayer && videoPlaying && videoVisible && typeof ytPlayer.playVideo === "function") {
+        ytPlayer.playVideo();
+      }
       syncPlayerState();
       if (playTestChime && boardAudioUnlocked && remoteChimeSound) {
         window.playAirportChime();
@@ -526,6 +523,7 @@
           activeVideoId = id;
           videoPlaying = true;
           videoVisible = true;
+          ytErrorText = "";
           updateAdminVideoLabel(`<span class="status-ok">Таблоға жіберілді</span>`);
           if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
             ytPlayer.loadVideoById({ videoId: activeVideoId, startSeconds: 0 });
@@ -569,6 +567,7 @@
       const nextId = extractYouTubeId(val) || DEFAULT_VIDEO_ID;
       const changed = nextId !== activeVideoId;
       activeVideoId = nextId;
+      ytErrorText = "";
       updateAdminVideoLabel();
       if (changed && ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
         ytPlayer.loadVideoById({ videoId: activeVideoId, startSeconds: 0 });
@@ -644,6 +643,7 @@
       document.getElementById("modeSelect").style.display = "none";
       if (mode === "board") {
         document.getElementById("boardView").style.display = "block";
+        createPlayer();
         syncPlayerState();
         tryAutoUnlockBoardAudio();
       } else {
@@ -698,7 +698,7 @@
 
         if (!isFirstLoad && currentMode === "board" && remoteChimeSound) {
           if (isReady && previousStatuses[key] !== "ready") {
-            const shouldDuckClip = remoteClipSound && videoPlaying && videoVisible && ytReady;
+            const shouldDuckClip = remoteClipSound && videoPlaying && videoVisible && ytReady && boardAudioUnlocked;
             if (shouldDuckClip) {
               isDucking = true;
               if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(DUCKED_CLIP_VOLUME);
